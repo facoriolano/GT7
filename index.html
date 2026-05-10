@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ranking GT7</title>
+  <style>
+    /* ===== Reset básico ===== */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #000000;
+      --accent-color: #e10600; /* Vermelho estilo F1 */
+    }
+
+    body.dark {
+      --bg-color: #121212;
+      --text-color: #f1f1f1;
+      --accent-color: #ffcc00;
+    }
+
+    header {
+      background: var(--accent-color);
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .toggle-dark {
+      cursor: pointer;
+      background: none;
+      border: 1px solid white;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    th, td {
+      padding: 0.8rem;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+
+    tr {
+      transition: transform 0.3s ease;
+    }
+
+    tr:hover {
+      transform: scale(1.02);
+      background-color: rgba(0,0,0,0.05);
+    }
+
+    .medal {
+      font-size: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏎️ Ranking GT7</h1>
+    <button class="toggle-dark">Alternar Dark Mode</button>
+  </header>
+
+  <main>
+    <table id="ranking">
+      <thead>
+        <tr>
+          <th>RANK</th>
+          <th>NOME</th>
+          <th>TOTAL PONTOS</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+
+  <script>
+    // ===== Dark Mode com LocalStorage =====
+    const toggleBtn = document.querySelector('.toggle-dark');
+    const body = document.body;
+
+    if(localStorage.getItem('theme') === 'dark') {
+      body.classList.add('dark');
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      body.classList.toggle('dark');
+      localStorage.setItem('theme', body.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // ===== Carregar CSV do Google Sheets =====
+    const url = "https://docs.google.com/spreadsheets/d/1-CACUVpi5k0KZEgSayNR2vio4Bn61MQqYuUkTwE0crM/gviz/tq?tqx=out:csv";
+
+    async function loadRanking() {
+      const response = await fetch(url);
+      const data = await response.text();
+
+      const rows = data.split("\n").map(r => r.split(","));
+      const tbody = document.querySelector("#ranking tbody");
+
+      tbody.innerHTML = "";
+
+      rows.slice(1).forEach((row, index) => {
+        const tr = document.createElement("tr");
+
+        // Medalhas para top 3
+        let rankDisplay = index + 1;
+        if(rankDisplay === 1) rankDisplay = "🥇";
+        else if(rankDisplay === 2) rankDisplay = "🥈";
+        else if(rankDisplay === 3) rankDisplay = "🥉";
+
+        tr.innerHTML = `
+          <td class="medal">${rankDisplay}</td>
+          <td>${row[0]}</td>
+          <td>${row[1]}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    loadRanking();
+  </script>
+</body>
+</html>
