@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ranking GT7</title>
   <style>
-    /* ===== Reset básico ===== */
     body {
       margin: 0;
       font-family: Arial, sans-serif;
@@ -113,7 +112,10 @@
 
       tbody.innerHTML = "";
 
-      rows.slice(1).forEach((row, index) => {
+      // Ordenar pelo total de pontos (coluna 2 = row[1])
+      const sortedRows = rows.slice(1).sort((a, b) => Number(b[1]) - Number(a[1]));
+
+      sortedRows.forEach((row, index) => {
         const tr = document.createElement("tr");
 
         // Medalhas para top 3
@@ -124,8 +126,8 @@
 
         tr.innerHTML = `
           <td class="medal">${rankDisplay}</td>
-          <td>${row[0]}</td>
-          <td>${row[1]}</td>
+          <td>${row[0]}</td>   <!-- Nome do piloto -->
+          <td>${row[1]}</td>   <!-- Pontos -->
         `;
         tbody.appendChild(tr);
       });
